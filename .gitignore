@@ -19,3 +19,7 @@ tmp/
 
 # SDD workspaces (scratch)
 .superpowers/
+
+.secrets.baseline
+docs/codebase-notes.md
+docs/superpowers/
