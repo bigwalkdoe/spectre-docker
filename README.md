@@ -93,12 +93,12 @@ Re-running `sudo ./setup.sh` is supported. Modules aim to converge state without
 
 ## Repository layout
 
-- `setup.sh` — main entrypoint
-- `config/spectre-docker.conf.example` — example configuration
-- `lib/common.sh` — shared helpers (logging, OS detection, config loading/validation)
-- `modules/` — ordered, single-responsibility modules
-- `templates/` — managed config/script templates
-- `docs/` — design and plans
+- `setup.sh`, main entrypoint
+- `config/spectre-docker.conf.example`, example configuration
+- `lib/common.sh`, shared helpers (logging, OS detection, config loading/validation)
+- `modules/`, ordered, single-responsibility modules
+- `templates/`, managed config/script templates
+- `docs/`, design and plans
 
 ## Operations and troubleshooting
 
