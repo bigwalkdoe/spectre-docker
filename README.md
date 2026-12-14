@@ -1,11 +1,31 @@
 # spectre-docker
 
-`spectre-docker` is an opinionated, config-driven bootstrap for fresh **Ubuntu** and **Debian** servers. It installs and hardens **Docker Engine** (with the Compose plugin) and applies a secure host baseline so you can deploy and run your own applications, databases, and software on a prepared machine.
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Shell](https://img.shields.io/badge/Made_with-Bash-4EAA25?logo=gnubash&logoColor=white)](#development-checks)
+[![Platform](https://img.shields.io/badge/Platform-Ubuntu%20%7C%20Debian-E95420?logo=ubuntu&logoColor=white)](#supported-systems)
+
+Opinionated, config-driven bootstrap for fresh Ubuntu and Debian servers. It installs and hardens Docker Engine (with the Compose plugin) and applies a secure host baseline so you can deploy and run your own applications on a prepared machine.
+
+## Contents
+
+- [Features](#features)
+- [Supported systems](#supported-systems)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [What the bootstrap does](#what-the-bootstrap-does)
+- [Security notes](#security-notes)
+- [Backups and restore](#backups-and-restore)
+- [Operations and troubleshooting](#operations-and-troubleshooting)
+- [Development checks](#development-checks)
+- [Contributing](#contributing)
+- [License](#license)
+
+## Features
 
 - **Config-driven:** edit one file, run one command.
 - **Idempotent:** safe to re-run; modules converge state.
 - **Auditable:** modular Bash scripts, no heavy control-plane dependencies.
-- **Not an app runner:** `spectre-docker` prepares the host; deploying/starting your workloads is up to you.
+- **Host bootstrap, not an app runner:** prepares the host; deploying workloads is up to you.
 
 ## Supported systems
 
@@ -13,7 +33,7 @@
 - `systemd`-based systems with `apt`
 - Root (or sudo) access and outbound network access for package installation
 
-The setup will detect unsupported systems and exit with a clear error.
+The setup detects unsupported systems and exits with a clear error.
 
 ## Quick start
 
@@ -62,7 +82,7 @@ Modules run in order and converge system state:
 4. **Fail2ban** (`modules/30-fail2ban.sh`): installs and configures fail2ban to protect SSH on the configured port.
 5. **Firewall** (`modules/40-firewall.sh`): configures UFW (default deny incoming / allow outgoing), rate-limits SSH, allows configured extra ports, and applies conservative Docker forwarding restrictions.
 6. **Updates & time** (`modules/50-updates.sh`): enables unattended security upgrades and ensures time synchronization.
-7. **Docker** (`modules/60-docker.sh`): installs Docker Engine, CLI, containerd, Buildx, and Compose plugin from Docker’s official apt repository; enables services; adds `ADMIN_USER` to the `docker` group; manages `/etc/docker/daemon.json` (log rotation).
+7. **Docker** (`modules/60-docker.sh`): installs Docker Engine, CLI, containerd, Buildx, and Compose plugin from Docker's official apt repository; enables services; adds `ADMIN_USER` to the `docker` group; manages `/etc/docker/daemon.json` (log rotation).
 8. **Backups** (`modules/70-backups.sh`): installs `/usr/local/sbin/spectre-docker-backup` and a cron schedule; creates timestamped `tar.gz` archives of configured paths and prunes by retention.
 
 A copy of the applied config is stored at `/etc/spectre-docker/spectre-docker.conf` for managed state/backup tooling.
@@ -87,19 +107,6 @@ A copy of the applied config is stored at `/etc/spectre-docker/spectre-docker.co
   ```
   Restore carefully (especially `/etc` contents and service configs) and reload/restart affected services as appropriate. Test restores in a safe environment. For disaster recovery, keep backups on a separate/mounted volume or copy archives off-host as part of your operational process.
 
-## Idempotency and re-runs
-
-Re-running `sudo ./setup.sh` is supported. Modules aim to converge state without duplicating configuration entries, rules, or scheduled jobs, and to restart/reload services only when changes are applied.
-
-## Repository layout
-
-- `setup.sh`, main entrypoint
-- `config/spectre-docker.conf.example`, example configuration
-- `lib/common.sh`, shared helpers (logging, OS detection, config loading/validation)
-- `modules/`, ordered, single-responsibility modules
-- `templates/`, managed config/script templates
-- `docs/`, design and plans
-
 ## Operations and troubleshooting
 
 - **Config validation:** run `./setup.sh --dry-run --config /path/to/config` to validate settings and preview planned modules without system changes.
@@ -117,6 +124,14 @@ find . -name "*.sh" -type f -print0 | xargs -0 -n1 bash -n
 # if available:
 shellcheck -S style setup.sh lib/*.sh modules/*.sh templates/backup/spectre-docker-backup.sh templates/firewall/spectre-docker-apply-docker-fw.sh
 ```
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make focused changes
+4. Run `bash -n` and `shellcheck` on changed scripts
+5. Open a pull request
 
 ## License
 
