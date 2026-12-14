@@ -23,3 +23,6 @@ tmp/
 .secrets.baseline
 docs/codebase-notes.md
 docs/superpowers/
+
+/AGENTS.md
+/docs/spectre-k8s-plan.md
