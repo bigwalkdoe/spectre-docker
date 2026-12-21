@@ -4,6 +4,8 @@ set -euo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/common.sh
 . "${SCRIPT_DIR}/lib/common.sh"
+# shellcheck source=lib/license.sh
+. "${SCRIPT_DIR}/lib/license.sh"
 
 VERSION="0.1.0"
 CONFIG_PATH="${SCRIPT_DIR}/config/spectre-docker.conf"
@@ -64,6 +66,8 @@ main() {
 
   log_header "spectre-docker setup"
   log_info "Config: ${CONFIG_PATH}"
+
+  spectre_require_license "spectre-docker" || exit 1
 
   load_config "$CONFIG_PATH"
   apply_config_defaults
