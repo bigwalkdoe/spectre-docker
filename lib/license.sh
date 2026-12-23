@@ -14,7 +14,7 @@ spectre_require_license() {
   local server="${LICENSE_SERVER:-https://arcvanti-devtools.fly.dev}"
   server="${server%/}"
   case "$server" in
-    https://*|http://localhost*|http://127.0.0.1*|http://[::1]*) ;;
+    https://*|http://localhost*|http://127.0.0.1*|http://'[::1]'*) ;;
     *) echo "LICENSE_SERVER must use https" >&2; return 1 ;;
   esac
   local body response
