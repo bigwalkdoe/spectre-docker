@@ -8,30 +8,30 @@ Opinionated, config-driven bootstrap for fresh Ubuntu and Debian servers. It ins
 
 ## Contents
 
-- [Features](#features)
-- [Supported systems](#supported-systems)
-- [Quick start](#quick-start)
-- [Configuration](#configuration)
-- [What the bootstrap does](#what-the-bootstrap-does)
-- [Security notes](#security-notes)
-- [Backups and restore](#backups-and-restore)
-- [Operations and troubleshooting](#operations-and-troubleshooting)
-- [Development checks](#development-checks)
-- [Contributing](#contributing)
-- [License](#license)
+• [Features](#features)
+• [Supported systems](#supported-systems)
+• [Quick start](#quick-start)
+• [Configuration](#configuration)
+• [What the bootstrap does](#what-the-bootstrap-does)
+• [Security notes](#security-notes)
+• [Backups and restore](#backups-and-restore)
+• [Operations and troubleshooting](#operations-and-troubleshooting)
+• [Development checks](#development-checks)
+• [Contributing](#contributing)
+• [License](#license)
 
 ## Features
 
-- **Config-driven:** edit one file, run one command.
-- **Idempotent:** safe to re-run; modules converge state.
-- **Auditable:** modular Bash scripts, no heavy control-plane dependencies.
-- **Host bootstrap, not an app runner:** prepares the host; deploying workloads is up to you.
+• **Config-driven:** edit one file, run one command.
+• **Idempotent:** safe to re-run; modules converge state.
+• **Auditable:** modular Bash scripts, no heavy control-plane dependencies.
+• **Host bootstrap, not an app runner:** prepares the host; deploying workloads is up to you.
 
 ## Supported systems
 
-- Ubuntu and Debian (currently supported LTS/stable releases, e.g. Ubuntu 22.04/24.04+, Debian 12+)
-- `systemd`-based systems with `apt`
-- Root (or sudo) access and outbound network access for package installation
+• Ubuntu and Debian (currently supported LTS/stable releases, e.g. Ubuntu 22.04/24.04+, Debian 12+)
+• `systemd`-based systems with `apt`
+• Root (or sudo) access and outbound network access for package installation
 
 The setup detects unsupported systems and exits with a clear error.
 
@@ -89,18 +89,18 @@ A copy of the applied config is stored at `/etc/spectre-docker/spectre-docker.co
 
 ## Security notes
 
-- **SSH lockout safety:** with `SSH_PASSWORD_AUTH=no` (default), setup fails if no admin public key is configured/found and no existing authorized keys are present, unless `ALLOW_LOCKOUT_RISK=yes` is explicitly set. Always keep a working out-of-band/console access path when changing SSH settings.
-- **UFW and Docker:** Docker can manipulate firewall rules in ways that bypass naive UFW expectations for published container ports. `spectre-docker` applies conservative forwarding restrictions (`DOCKER-USER` chain / forward policy hardening) via `/usr/local/sbin/spectre-docker-apply-docker-fw` and a `docker.service` drop-in to reapply after Docker starts. This reduces unintended exposure but is best-effort: behavior can vary by distro, firewall backend (iptables/nftables), network topology, and Docker changes. **Explicitly review and control any ports you publish** (`-p`/Compose `ports`) and validate exposure from outside the host. If you need a published port reachable externally, adjust firewall/`DOCKER-USER` rules intentionally for your environment.
-- **Docker group:** membership in the `docker` group grants root-equivalent access on the host; add only trusted users.
+• **SSH lockout safety:** with `SSH_PASSWORD_AUTH=no` (default), setup fails if no admin public key is configured/found and no existing authorized keys are present, unless `ALLOW_LOCKOUT_RISK=yes` is explicitly set. Always keep a working out-of-band/console access path when changing SSH settings.
+• **UFW and Docker:** Docker can manipulate firewall rules in ways that bypass naive UFW expectations for published container ports. `spectre-docker` applies conservative forwarding restrictions (`DOCKER-USER` chain / forward policy hardening) via `/usr/local/sbin/spectre-docker-apply-docker-fw` and a `docker.service` drop-in to reapply after Docker starts. This reduces unintended exposure but is best-effort: behavior can vary by distro, firewall backend (iptables/nftables), network topology, and Docker changes. **Explicitly review and control any ports you publish** (`-p`/Compose `ports`) and validate exposure from outside the host. If you need a published port reachable externally, adjust firewall/`DOCKER-USER` rules intentionally for your environment.
+• **Docker group:** membership in the `docker` group grants root-equivalent access on the host; add only trusted users.
 
 ## Backups and restore
 
-- Backups are **explicit**: only paths listed in `BACKUP_PATHS` (plus defaults like `/etc` and `/etc/spectre-docker`) are archived. Application data is not discovered automatically.
-- Archives are written to `BACKUP_TARGET_DIR` as `spectre-docker-<host>-<timestamp>.tar.gz` and pruned to `BACKUP_RETENTION_COUNT`.
-- A root-run script is installed at `/usr/local/sbin/spectre-docker-backup` (with `--help`, `--list`, `--config` support) and scheduled via cron (`/etc/cron.d/spectre-docker-backup`) when enabled. Output is logged to `/var/log/spectre-docker-backup.log`.
-- To run a backup manually: `sudo /usr/local/sbin/spectre-docker-backup`
-- To list archives: `sudo /usr/local/sbin/spectre-docker-backup --list` (or `ls -lt /var/backups/spectre-docker`)
-- **Restore (example):** extract needed files from an archive after reviewing contents:
+• Backups are **explicit**: only paths listed in `BACKUP_PATHS` (plus defaults like `/etc` and `/etc/spectre-docker`) are archived. Application data is not discovered automatically.
+• Archives are written to `BACKUP_TARGET_DIR` as `spectre-docker-<host>-<timestamp>.tar.gz` and pruned to `BACKUP_RETENTION_COUNT`.
+• A root-run script is installed at `/usr/local/sbin/spectre-docker-backup` (with `--help`, `--list`, `--config` support) and scheduled via cron (`/etc/cron.d/spectre-docker-backup`) when enabled. Output is logged to `/var/log/spectre-docker-backup.log`.
+• To run a backup manually: `sudo /usr/local/sbin/spectre-docker-backup`
+• To list archives: `sudo /usr/local/sbin/spectre-docker-backup --list` (or `ls -lt /var/backups/spectre-docker`)
+• **Restore (example):** extract needed files from an archive after reviewing contents:
   ```bash
   sudo tar -tzf /var/backups/spectre-docker/spectre-docker-<host>-<timestamp>.tar.gz
   sudo tar -xzpf /var/backups/spectre-docker/spectre-docker-<host>-<timestamp>.tar.gz -C / <path/to/restore>
@@ -109,13 +109,13 @@ A copy of the applied config is stored at `/etc/spectre-docker/spectre-docker.co
 
 ## Operations and troubleshooting
 
-- **Config validation:** run `./setup.sh --dry-run --config /path/to/config` to validate settings and preview planned modules without system changes.
-- **Re-runs:** `sudo ./setup.sh` is idempotent; review output for modules that changed state or restarted services.
-- **SSH safety:** always keep an existing session open and verify new SSH access (port, key, user) in a separate session before disconnecting. If lockout safety blocks setup, provide `ADMIN_SSH_PUBLIC_KEYS` or intentionally set `ALLOW_LOCKOUT_RISK=yes`.
-- **Firewall and Docker ports:** UFW defaults to deny incoming (SSH rate-limited + configured ports allowed). Docker-published ports are additionally guarded by conservative `DOCKER-USER`/forward restrictions; validate external reachability for any `-p`/Compose `ports` you publish and adjust rules intentionally if exposure is required.
-- **Service checks:** `sudo systemctl status ssh|sshd ufw fail2ban docker`, `sudo ufw status verbose`, `sudo fail2ban-client status sshd`, `docker info`.
-- **Logs:** setup output is printed to stdout/stderr; backups log to `/var/log/spectre-docker-backup.log`; system service logs via `journalctl -u <service>`.
-- **Validation:** see [`docs/validation.md`](docs/validation.md) for a host-level checklist.
+• **Config validation:** run `./setup.sh --dry-run --config /path/to/config` to validate settings and preview planned modules without system changes.
+• **Re-runs:** `sudo ./setup.sh` is idempotent; review output for modules that changed state or restarted services.
+• **SSH safety:** always keep an existing session open and verify new SSH access (port, key, user) in a separate session before disconnecting. If lockout safety blocks setup, provide `ADMIN_SSH_PUBLIC_KEYS` or intentionally set `ALLOW_LOCKOUT_RISK=yes`.
+• **Firewall and Docker ports:** UFW defaults to deny incoming (SSH rate-limited + configured ports allowed). Docker-published ports are additionally guarded by conservative `DOCKER-USER`/forward restrictions; validate external reachability for any `-p`/Compose `ports` you publish and adjust rules intentionally if exposure is required.
+• **Service checks:** `sudo systemctl status ssh|sshd ufw fail2ban docker`, `sudo ufw status verbose`, `sudo fail2ban-client status sshd`, `docker info`.
+• **Logs:** setup output is printed to stdout/stderr; backups log to `/var/log/spectre-docker-backup.log`; system service logs via `journalctl -u <service>`.
+• **Validation:** see [`docs/validation.md`](docs/validation.md) for a host-level checklist.
 
 ## Development checks
 
@@ -142,7 +142,7 @@ https://arcvanti-devtools.fly.dev/catalog/
 
 ## Commercial License
 
-Evaluate locally. For supported/production use, get a commercial license at [Arcvanti Devtools](https://arcvanti-devtools.fly.dev/catalog/) — or get the [Bundle](https://arcvanti-devtools.fly.dev/catalog/) for all tools.
+Evaluate locally. For supported/production use, get a commercial license at [Arcvanti Devtools](https://arcvanti-devtools.fly.dev/catalog/): or get the [Bundle](https://arcvanti-devtools.fly.dev/catalog/) for all tools.
 
 ### Activate a license
 
